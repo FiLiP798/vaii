@@ -11,6 +11,7 @@
     <meta name="description" content="mySkyLog – osobný denník letov.">
     <title>mySkyLog – Osobný denník letov</title>
     <link rel="stylesheet" href="<?= $link->asset('css/myskylog.css') ?>">
+    <script src="<?= $link->asset('js/flight-diary.js') ?>" defer></script>
 </head>
 <body>
 <header class="site-header">
