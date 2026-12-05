@@ -1,5 +1,21 @@
 # mySkyLog – Osobný denník letov
 
+## Prihlasovanie a súkromie
+
+Lety a štatistiky v osobnom denníku sú oddelené podľa používateľa. Pridanie, úprava aj odstránenie letu sa povoľujú iba prihlásenému vlastníkovi záznamu. Neprihlásený návštevník môže prezerať iba profily, ktoré majú nastavenú verejnú viditeľnosť. Pri registrácii je možné vybrať verejný alebo súkromný profil; nastavenie sa dá zmeniť v časti **Môj profil**.
+
+### Testovacie účty
+
+| Nickname | Heslo | Rola | Profil |
+|---|---|---|---|
+| `filip` | `filip123` | používateľ | verejný |
+| `peter` | `peter123` | používateľ | súkromný |
+| `admin` | `admin123` | administrátor | súkromný |
+
+Účet Peter má pri inicializácii databázy tri ukážkové lety. Heslá sa neukladajú v čitateľnej podobe. SQL inicializácia vytvorí testovacie účty a pri prvom úspešnom prihlásení sa ich predpripravený hash nahradí štandardným hashom PHP `password_hash`.
+
+Databázové SQL skripty v `docker/sql` sa automaticky spúšťajú pri vytvorení novej databázy. Pri existujúcej databáze treba použiť novú databázu alebo vykonať zmeny schémy a import účtov samostatne; Docker neinicializuje SQL skripty opakovane nad už vytvoreným dátovým priečinkom.
+
 Filip Vacula
 
 5ZYI32
