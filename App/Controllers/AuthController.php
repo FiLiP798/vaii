@@ -19,6 +19,7 @@ use Framework\Http\Responses\ViewResponse;
  */
 class AuthController extends BaseController
 {
+    public function authorize(Request $request, string $action): bool { return true; }
     /**
      * Redirects to the login page.
      *
@@ -49,12 +50,56 @@ class AuthController extends BaseController
         if ($request->hasValue('submit')) {
             $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
             if ($logged) {
-                return $this->redirect($this->url("admin.index"));
+                return $this->redirect($this->url("home.index"));
             }
         }
 
-        $message = $logged === false ? 'Bad username or password' : null;
+        $message = $logged === false ? 'Nesprávny nickname alebo heslo.' : null;
         return $this->html(compact("message"));
+    }
+
+    public function register(Request $request): Response
+    {
+        $message = null;
+        if ($request->isPost()) {
+            $nickname = mb_strtolower(trim((string)$request->post('nickname')), 'UTF-8');
+            $password = (string)$request->post('password');
+            $confirm = (string)$request->post('password_confirm');
+            if (!preg_match('/^[a-z0-9_]{3,30}$/', $nickname)) {
+                $message = 'Nickname môže obsahovať 3 až 30 znakov: malé písmená, čísla a podčiarkovník.';
+            } elseif (strlen($password) < 6) {
+                $message = 'Heslo musí mať aspoň 6 znakov.';
+            } elseif ($password !== $confirm) {
+                $message = 'Zadané heslá sa nezhodujú.';
+            } elseif (\App\Models\User::getCount('nickname = ?', [$nickname]) > 0) {
+                $message = 'Tento nickname už používa iný účet.';
+            } else {
+                $user = new \App\Models\User();
+                $user->nickname = $nickname;
+                $user->password_hash = password_hash($password, PASSWORD_DEFAULT);
+                $user->is_public = $request->post('is_public') === '1' ? 1 : 0;
+                $user->role = 'user';
+                try {
+                    $user->save();
+                } catch (\Throwable $exception) {
+                    if (!$this->isDuplicateNickname($exception)) { throw $exception; }
+                    return $this->html(['message' => 'Tento nickname už používa iný účet.']);
+                }
+                $this->app->getAuthenticator()->login($nickname, $password);
+                return $this->redirect($this->url('home.index'));
+            }
+        }
+        return $this->html(compact('message'));
+    }
+
+    private function isDuplicateNickname(\Throwable $exception): bool
+    {
+        for ($cause = $exception; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException && isset($cause->errorInfo[1]) && (int)$cause->errorInfo[1] === 1062) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -68,6 +113,6 @@ class AuthController extends BaseController
     public function logout(Request $request): Response
     {
         $this->app->getAuthenticator()->logout();
-        return $this->html();
+        return $this->redirect($this->url('auth.login'));
     }
 }

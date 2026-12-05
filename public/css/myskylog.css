@@ -228,3 +228,5 @@ tbody tr:hover { background: #fafbfc; }
   .placeholder-grid { grid-template-columns: 1fr; }
   .placeholder-card { min-height: 140px; }
 }
+.profile-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.profile-card{padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.profile-card-user{margin:0 0 16px}.profile-settings-form{display:flex;flex-direction:column;align-items:stretch;gap:0}.profile-settings-submit{margin-top:16px}
+.user-area a{font-size:.9rem}

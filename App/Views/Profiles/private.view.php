@@ -1,0 +1,1 @@
+<section class="page-heading"><div><h1>Profil nie je dostupný</h1><p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p></div><a class="button button-secondary" href="<?= $link->url('profiles.index') ?>">Verejné profily</a></section>

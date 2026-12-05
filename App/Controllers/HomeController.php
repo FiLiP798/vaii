@@ -30,7 +30,7 @@ class HomeController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        return ($action === 'index' && !$this->user->isLoggedIn()) || $this->user->isLoggedIn();
     }
 
     /**
@@ -42,7 +42,11 @@ class HomeController extends BaseController
      */
     public function index(Request $request): Response
     {
-        $flights = Flight::getAll(orderBy: 'id DESC');
+        if (!$this->user->isLoggedIn()) {
+            return $this->redirect($this->url('profiles.index'));
+        }
+        $userId = (int)$this->user->getId();
+        $flights = Flight::getAll('owner_id = ?', [$userId], orderBy: 'id DESC');
         $airports = Airport::getAll(orderBy: 'city ASC');
         $airlines = Airline::getAll(orderBy: 'name ASC');
         $distance = 0;
@@ -72,6 +76,7 @@ class HomeController extends BaseController
         arsort($airlineFlights);
         $mostUsedAirline = $airlineFlights ? ($airlineMap[(string)array_key_first($airlineFlights)] ?? null) : null;
         return $this->html([
+            'nickname' => $this->user->getName(),
             'flightCount' => count($flights),
             'totalDistance' => $distance,
             'airportCount' => count($airportVisits),
@@ -103,7 +108,7 @@ class HomeController extends BaseController
             $airlineMap[(string)$airline->id] = $airline;
         }
         return $this->html([
-            'flights' => Flight::getAll(orderBy: 'flight_date DESC, id DESC'),
+            'flights' => Flight::getAll('owner_id = ?', [(int)$this->user->getId()], orderBy: 'flight_date DESC, id DESC'),
             'airports' => $airports,
             'airlines' => $airlines,
             'airportMap' => $airportMap,
@@ -119,6 +124,7 @@ class HomeController extends BaseController
         }
         $flight = new Flight();
         $flight->setFromRequest($request);
+        $flight->owner_id = (int)$this->user->getId();
         $this->normalizeOptionalFields($flight);
         $flight->save();
         return $this->redirect($this->url('home.flights'))->setStatusCode(303);
@@ -127,7 +133,7 @@ class HomeController extends BaseController
     /** Show the edit form for an existing entry. */
     public function editFlight(Request $request): Response
     {
-        $flight = Flight::getOne($request->get('id'));
+        $flight = Flight::getAll('id = ? AND owner_id = ?', [$request->get('id'), (int)$this->user->getId()], limit: 1)[0] ?? null;
         if ($flight === null) {
             return $this->redirect($this->url('home.flights'))->setStatusCode(303);
         }
@@ -142,7 +148,7 @@ class HomeController extends BaseController
     public function updateFlight(Request $request): Response
     {
         if ($request->isPost()) {
-            $flight = Flight::getOne($request->post('id'));
+            $flight = Flight::getAll('id = ? AND owner_id = ?', [$request->post('id'), (int)$this->user->getId()], limit: 1)[0] ?? null;
             if ($flight !== null) {
                 $flight->setFromRequest($request);
                 $this->normalizeOptionalFields($flight);
@@ -156,7 +162,7 @@ class HomeController extends BaseController
     public function deleteFlight(Request $request): Response
     {
         if ($request->isPost()) {
-            $flight = Flight::getOne($request->post('id'));
+            $flight = Flight::getAll('id = ? AND owner_id = ?', [$request->post('id'), (int)$this->user->getId()], limit: 1)[0] ?? null;
             $flight?->delete();
         }
         return $this->redirect($this->url('home.flights'))->setStatusCode(303);

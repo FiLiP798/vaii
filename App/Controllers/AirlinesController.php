@@ -10,7 +10,7 @@ use Framework\Http\Responses\Response;
 
 class AirlinesController extends BaseController
 {
-    public function authorize(Request $request, string $action): bool { return true; }
+    public function authorize(Request $request, string $action): bool { return $this->user->isLoggedIn(); }
 
     public function index(Request $request): Response
     {
@@ -21,7 +21,7 @@ class AirlinesController extends BaseController
     {
         $airlines = Airline::getAll(orderBy: 'name ASC');
         $uses = [];
-        foreach (Flight::getAll() as $flight) { $uses[(string)$flight->airline_id] = ($uses[(string)$flight->airline_id] ?? 0) + 1; }
+        foreach (Flight::getAll('owner_id = ?', [(int)$this->user->getId()]) as $flight) { $uses[(string)$flight->airline_id] = ($uses[(string)$flight->airline_id] ?? 0) + 1; }
         arsort($uses);
         $topAirline = $uses ? Airline::getOne(array_key_first($uses)) : null;
         return [
@@ -29,7 +29,7 @@ class AirlinesController extends BaseController
             'uses' => $uses,
             'topAirline' => $topAirline,
             'topUses' => $uses ? reset($uses) : 0,
-            'flightCount' => Flight::getCount(),
+            'flightCount' => Flight::getCount('owner_id = ?', [(int)$this->user->getId()]),
         ];
     }
 

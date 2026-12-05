@@ -5,7 +5,7 @@ $e = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 ?>
 <section class="page-heading">
     <div>
-        <h1>Vitajte späť, Filip!</h1>
+        <h1>Vitajte späť, <?= $e($nickname) ?>!</h1>
         <p>Tu je rýchly prehľad vašich leteckých dobrodružstiev a štatistík.</p>
     </div>
     <a class="button button-primary" href="<?= $link->url('home.flights') ?>">Otvoriť denník letov</a>

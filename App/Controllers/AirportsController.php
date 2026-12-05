@@ -10,7 +10,7 @@ use Framework\Http\Responses\Response;
 
 class AirportsController extends BaseController
 {
-    public function authorize(Request $request, string $action): bool { return true; }
+    public function authorize(Request $request, string $action): bool { return $this->user->isLoggedIn(); }
 
     public function index(Request $request): Response
     {
@@ -21,7 +21,7 @@ class AirportsController extends BaseController
     {
         $airports = Airport::getAll(orderBy: 'city ASC');
         $visits = [];
-        foreach (Flight::getAll() as $flight) {
+        foreach (Flight::getAll('owner_id = ?', [(int)$this->user->getId()]) as $flight) {
             foreach ([$flight->departure_airport_id, $flight->arrival_airport_id] as $id) {
                 $visits[(string)$id] = ($visits[(string)$id] ?? 0) + 1;
             }
@@ -37,7 +37,7 @@ class AirportsController extends BaseController
             'topAirport' => $topAirport,
             'topVisits' => $visits ? reset($visits) : 0,
             'visitedCount' => count($visits),
-            'flightCount' => Flight::getCount(),
+            'flightCount' => Flight::getCount('owner_id = ?', [(int)$this->user->getId()]),
         ];
     }
 
@@ -91,7 +91,7 @@ class AirportsController extends BaseController
     {
         if ($request->isPost()) {
             $airport = Airport::getOne($request->post('id'));
-            if ($airport && Flight::getCount('departure_airport_id = ? OR arrival_airport_id = ?', [$airport->id, $airport->id]) === 0) { $airport->delete(); }
+            if ($airport && Flight::getCount('(departure_airport_id = ? OR arrival_airport_id = ?)', [$airport->id, $airport->id]) === 0) { $airport->delete(); }
         }
         return $this->redirect($this->url('airports.index'))->setStatusCode(303);
     }

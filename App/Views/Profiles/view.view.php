@@ -1,0 +1,7 @@
+<?php $e = static fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); ?>
+<section class="page-heading"><div><h1>Denník používateľa <?= $e($profile->nickname) ?></h1><p>Verejný profil</p></div></section>
+<section class="section stats-grid"><article class="stat-card"><p class="stat-label">Počet letov</p><p class="stat-value"><?= $flightCount ?></p></article><article class="stat-card"><p class="stat-label">Nalietaná vzdialenosť</p><p class="stat-value"><?= number_format($totalDistance, 0, ',', ' ') ?> km</p></article></section>
+<section class="section panel table-panel"><div class="table-heading"><h2>Zoznam letov</h2></div><div class="table-wrap"><table><thead><tr><th>Dátum</th><th>Číslo letu</th><th>Trasa</th><th>Letecká spoločnosť</th><th>Vzdialenosť</th><th>Poznámka</th></tr></thead><tbody>
+<?php foreach ($flights as $flight): $from=$airportMap[(string)$flight->departure_airport_id]??null; $to=$airportMap[(string)$flight->arrival_airport_id]??null; $airline=$airlineMap[(string)$flight->airline_id]??null; ?>
+<tr><td><?= $e($flight->flight_date) ?></td><td><?= $e($flight->flight_number) ?></td><td><?= $e($from?->iata_code ?? '—') ?> → <?= $e($to?->iata_code ?? '—') ?></td><td><?= $e($airline?->name ?? '—') ?></td><td><?= $flight->distance_km !== null ? $e($flight->distance_km).' km' : '—' ?></td><td><?= $e($flight->notes) ?></td></tr>
+<?php endforeach; ?><?php if (!$flights): ?><tr><td colspan="6">Zatiaľ tu nie sú žiadne lety.</td></tr><?php endif; ?></tbody></table></div></section>

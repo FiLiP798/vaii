@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS `airlines` (
 
 CREATE TABLE IF NOT EXISTS `flights` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `owner_id` INT UNSIGNED NOT NULL,
     `flight_number` VARCHAR(20) NOT NULL,
     `departure_airport_id` INT UNSIGNED NOT NULL,
     `arrival_airport_id` INT UNSIGNED NOT NULL,
@@ -35,9 +36,11 @@ CREATE TABLE IF NOT EXISTS `flights` (
     `notes` TEXT NULL,
     PRIMARY KEY (`id`),
     INDEX `idx_flights_flight_date` (`flight_date`),
+    INDEX `idx_flights_owner_date` (`owner_id`, `flight_date`),
     INDEX `idx_flights_departure_airport` (`departure_airport_id`),
     INDEX `idx_flights_arrival_airport` (`arrival_airport_id`),
     INDEX `idx_flights_airline` (`airline_id`),
+    CONSTRAINT `fk_flights_owner` FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE CASCADE,
     CONSTRAINT `fk_flights_departure_airport` FOREIGN KEY (`departure_airport_id`) REFERENCES `airports` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT `fk_flights_arrival_airport` FOREIGN KEY (`arrival_airport_id`) REFERENCES `airports` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT `fk_flights_airline` FOREIGN KEY (`airline_id`) REFERENCES `airlines` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT

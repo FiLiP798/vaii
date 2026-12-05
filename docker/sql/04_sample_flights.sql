@@ -1,6 +1,6 @@
 INSERT INTO `flights`
-    (`flight_number`, `departure_airport_id`, `arrival_airport_id`, `airline_id`, `flight_date`, `distance_km`, `ticket_price`, `payment_method`, `notes`)
-SELECT s.flight_number, departure.id, arrival.id, airline.id, s.flight_date, s.distance_km, s.ticket_price, s.payment_method, s.notes
+    (`owner_id`, `flight_number`, `departure_airport_id`, `arrival_airport_id`, `airline_id`, `flight_date`, `distance_km`, `ticket_price`, `payment_method`, `notes`)
+SELECT owner.id, s.flight_number, departure.id, arrival.id, airline.id, s.flight_date, s.distance_km, s.ticket_price, s.payment_method, s.notes
 FROM (
     SELECT 'OS721' flight_number, 'VIE' departure_code, 'BCN' arrival_code, 'Austrian Airlines' airline_name, '2026-10-28' flight_date, 1360 distance_km, 148.90 ticket_price, 'Peniaze' payment_method, 'Jesenný výlet do Barcelony.' notes
     UNION ALL SELECT 'FR9462','BTS','STN','Ryanair','2026-10-14',1280,42.50,'Peniaze','Víkendový pobyt v Londýne.'
@@ -24,4 +24,18 @@ FROM (
     UNION ALL SELECT 'OS201','VIE','FRA','Austrian Airlines','2026-01-30',620,0.00,'Míle','Novoročný let za míle.') s
 JOIN `airports` departure ON departure.iata_code = s.departure_code
 JOIN `airports` arrival ON arrival.iata_code = s.arrival_code
-JOIN `airlines` airline ON airline.name = s.airline_name;
+JOIN `airlines` airline ON airline.name = s.airline_name
+JOIN `users` owner ON owner.nickname = 'filip';
+
+INSERT INTO `flights`
+    (`owner_id`, `flight_number`, `departure_airport_id`, `arrival_airport_id`, `airline_id`, `flight_date`, `distance_km`, `ticket_price`, `payment_method`, `notes`)
+SELECT owner.id, sample.flight_number, departure.id, arrival.id, airline.id, sample.flight_date, sample.distance_km, sample.ticket_price, sample.payment_method, sample.notes
+FROM (
+    SELECT 'OS739' flight_number, 'VIE' departure_code, 'ATH' arrival_code, 'Austrian Airlines' airline_name, '2026-10-12' flight_date, 1280 distance_km, 189.00 ticket_price, 'Peniaze' payment_method, 'Ukážkový let používateľa Peter.' notes
+    UNION ALL SELECT 'FR9462','BTS','STN','Ryanair','2026-08-03',1280,48.50,'Peniaze','Víkendový let do Londýna.'
+    UNION ALL SELECT 'LH1243','VIE','FRA','Lufthansa','2026-04-19',620,0.00,'Míle','Let zaplatený míľami.'
+) sample
+JOIN `airports` departure ON departure.iata_code = sample.departure_code
+JOIN `airports` arrival ON arrival.iata_code = sample.arrival_code
+JOIN `airlines` airline ON airline.name = sample.airline_name
+JOIN `users` owner ON owner.nickname = 'peter';

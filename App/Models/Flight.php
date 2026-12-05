@@ -24,4 +24,5 @@ class Flight extends Model
     public $ticket_price = null;
     public $payment_method = '';
     public $notes = '';
+    public $owner_id = null;
 }
